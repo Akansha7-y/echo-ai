@@ -8,8 +8,8 @@
  * @module
  */
 
-import type * as authTest from "../authTest.js";
 import type * as users from "../users.js";
+import type * as workspaces from "../workspaces.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +18,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  authTest: typeof authTest;
   users: typeof users;
+  workspaces: typeof workspaces;
 }>;
 
 /**
