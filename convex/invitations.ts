@@ -8,11 +8,13 @@ const INVITATION_DURATION = 7 * 24 * 60 * 60 * 1000;
 
 // Generate a 256-bit token inside the Convex mutation.
 function generateToken(): string {
-  return Array.from({ length: 32 }, () =>
-    Math.floor(Math.random() * 256)
-      .toString(16)
-      .padStart(2, "0")
-  ).join("");
+  const bytes = new Uint8Array(32);
+
+  crypto.getRandomValues(bytes);
+
+  return Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 // Hash tokens before database storage.
@@ -362,14 +364,16 @@ export const acceptInvitation = mutation({
       )
       .unique();
 
-    if (!existingMembership) {
-      await ctx.db.insert("workspaceMembers", {
-        workspaceId: invitation.workspaceId,
-        userId: user._id,
-        role: invitation.role,
-        joinedAt: now,
-      });
-    }
+   if (existingMembership) {
+  throw new Error("You are already a member of this workspace.");
+}
+
+await ctx.db.insert("workspaceMembers", {
+  workspaceId: invitation.workspaceId,
+  userId: user._id,
+  role: invitation.role,
+  joinedAt: now,
+});
 
     await ctx.db.patch(invitation._id, {
       status: "accepted",

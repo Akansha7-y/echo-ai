@@ -35,9 +35,9 @@ export default function InvitationsPanel({
   );
 
   const members = useQuery(
-    api.workspaces.getWorkspaceMembers,
-    role === "owner" || role === "admin" ? { workspaceId } : "skip"
-  );
+  api.workspaces.getWorkspaceMembers,
+  { workspaceId }
+);
 
   const createInvitation = useMutation(api.invitations.createInvitation);
   const revokeInvitation = useMutation(api.invitations.revokeInvitation);
@@ -45,9 +45,9 @@ export default function InvitationsPanel({
     api.workspaces.removeWorkspaceMember
   );
 
-  if (role === "member") {
-    return null;
-  }
+//   if (role === "member") {
+//     return null;
+//   }
 
   async function handleCreateInvitation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -170,7 +170,8 @@ export default function InvitationsPanel({
 
   return (
     <div className="space-y-8">
-      {/* Invitation form */}
+      {/* Invitation form - Owners and Admins only */}
+    {role !== "member" && (
       <section className="rounded-xl border border-gray-200 p-6">
         <h2 className="text-xl font-semibold text-gray-900">
           Invite team members
@@ -265,6 +266,7 @@ export default function InvitationsPanel({
           </div>
         )}
       </section>
+    )}
 
       {/* Feedback */}
       {error && (
