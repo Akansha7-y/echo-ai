@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as invitations from "../invitations.js";
 import type * as users from "../users.js";
 import type * as workspaces from "../workspaces.js";
 
@@ -18,6 +19,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  invitations: typeof invitations;
   users: typeof users;
   workspaces: typeof workspaces;
 }>;

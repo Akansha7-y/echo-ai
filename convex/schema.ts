@@ -1,24 +1,4 @@
 
-// import { defineSchema, defineTable } from "convex/server";
-// import { v } from "convex/values";
-
-// export default defineSchema({
-//   users: defineTable({
-//     clerkId: v.string(),
-//     tokenIdentifier: v.string(),
-//     name: v.string(),
-//     email: v.optional(v.string()),
-//     imageUrl: v.optional(v.string()),
-//     createdAt: v.number(),
-//     updatedAt: v.number(),
-//   })
-//     .index("by_clerk_id", ["clerkId"])
-//     .index("by_token_identifier", ["tokenIdentifier"]),
-// });
-
-/////////////////////////////////////////////////////////////
-
-
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
@@ -34,7 +14,8 @@ export default defineSchema({
     updatedAt: v.number(),
   })
     .index("by_clerk_id", ["clerkId"])
-    .index("by_token_identifier", ["tokenIdentifier"]),
+    .index("by_token_identifier", ["tokenIdentifier"])
+    .index("by_email", ["email"]),
 
   // Organizations / workspaces
   workspaces: defineTable({
@@ -61,4 +42,34 @@ export default defineSchema({
     .index("by_user", ["userId"])
     .index("by_workspace", ["workspaceId"])
     .index("by_workspace_and_user", ["workspaceId", "userId"]),
+
+  // Workspace invitations
+  workspaceInvitations: defineTable({
+    workspaceId: v.id("workspaces"),
+    email: v.string(),
+
+    role: v.union(
+      v.literal("admin"),
+      v.literal("member")
+    ),
+
+    invitedBy: v.id("users"),
+
+    tokenHash: v.string(),
+
+    status: v.union(
+      v.literal("pending"),
+      v.literal("accepted"),
+      v.literal("expired"),
+      v.literal("revoked")
+    ),
+
+    createdAt: v.number(),
+    expiresAt: v.number(),
+    acceptedAt: v.optional(v.number()),
+  })
+    .index("by_workspace", ["workspaceId"])
+    .index("by_email", ["email"])
+    .index("by_token_hash", ["tokenHash"])
+    .index("by_workspace_and_email", ["workspaceId", "email"]),
 });

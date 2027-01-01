@@ -182,3 +182,147 @@ export const getWorkspaceBySlug = query({
     };
   },
 });
+
+
+// Remove a workspace member. Only the workspace owner can perform this action.
+export const removeWorkspaceMember = mutation({
+  args: {
+    workspaceId: v.id("workspaces"),
+    userId: v.id("users"),
+  },
+
+  handler: async (ctx, args) => {
+    // Verify authentication.
+    const identity = await ctx.auth.getUserIdentity();
+
+    if (!identity) {
+      throw new Error("Please sign in first.");
+    }
+
+    // Find the current user.
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_token_identifier", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (!currentUser) {
+      throw new Error("User profile not found.");
+    }
+
+    // Verify that the workspace exists.
+    const workspace = await ctx.db.get(args.workspaceId);
+
+    if (!workspace) {
+      throw new Error("Workspace not found.");
+    }
+
+    // Verify the current user's workspace membership.
+    const currentMembership = await ctx.db
+      .query("workspaceMembers")
+      .withIndex("by_workspace_and_user", (q) =>
+        q.eq("workspaceId", args.workspaceId)
+          .eq("userId", currentUser._id)
+      )
+      .unique();
+
+    if (!currentMembership || currentMembership.role !== "owner") {
+      throw new Error("Only the workspace owner can remove members.");
+    }
+
+    // Prevent removing yourself.
+    if (args.userId === currentUser._id) {
+      throw new Error("You cannot remove yourself from the workspace.");
+    }
+
+    // Find the target membership.
+    const targetMembership = await ctx.db
+      .query("workspaceMembers")
+      .withIndex("by_workspace_and_user", (q) =>
+        q.eq("workspaceId", args.workspaceId)
+          .eq("userId", args.userId)
+      )
+      .unique();
+
+    if (!targetMembership) {
+      throw new Error("This user is not a member of the workspace.");
+    }
+
+    // Prevent removing another owner.
+    if (targetMembership.role === "owner") {
+      throw new Error("You cannot remove another workspace owner.");
+    }
+
+    // Remove workspace membership.
+    await ctx.db.delete(targetMembership._id);
+
+    return {
+      success: true,
+      removedUserId: args.userId,
+    };
+  },
+});
+
+
+export const getWorkspaceMembers = query({
+  args: {
+    workspaceId: v.id("workspaces"),
+  },
+
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+
+    if (!identity) {
+      throw new Error("Please sign in first.");
+    }
+
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_token_identifier", (q) =>
+        q.eq("tokenIdentifier", identity.tokenIdentifier)
+      )
+      .unique();
+
+    if (!currentUser) {
+      throw new Error("User profile not found.");
+    }
+
+    const currentMembership = await ctx.db
+      .query("workspaceMembers")
+      .withIndex("by_workspace_and_user", (q) =>
+        q.eq("workspaceId", args.workspaceId)
+          .eq("userId", currentUser._id)
+      )
+      .unique();
+
+    if (!currentMembership) {
+      throw new Error("You are not a workspace member.");
+    }
+
+    const memberships = await ctx.db
+      .query("workspaceMembers")
+      .withIndex("by_workspace", (q) =>
+        q.eq("workspaceId", args.workspaceId)
+      )
+      .collect();
+
+    const members = await Promise.all(
+      memberships.map(async (membership) => {
+        const user = await ctx.db.get(membership.userId);
+
+        if (!user) return null;
+
+        return {
+          userId: user._id,
+          name: user.name,
+          email: user.email ?? "No email available",
+          role: membership.role,
+          joinedAt: membership.joinedAt,
+        };
+      })
+    );
+
+    return members.filter((member) => member !== null);
+  },
+});

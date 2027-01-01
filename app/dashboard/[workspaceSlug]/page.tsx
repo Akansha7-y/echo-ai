@@ -7,6 +7,8 @@ import { useParams } from "next/navigation";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Suspense } from "react";
+import InvitationsPanel from "./invitations-panel";
+
 
 type SyncStatus = "idle" | "syncing" | "ready" | "error";
 
@@ -232,6 +234,13 @@ type SyncStatus = "idle" | "syncing" | "ready" | "error";
             Coming soon
           </span>
         </section>
+
+
+{/* Workspace Invitations */}
+<InvitationsPanel
+  workspaceId={workspace._id}
+  role={workspace.role}
+/>
 
         {/* Workspace Switching */}
         <section className="mt-12">
