@@ -118,11 +118,13 @@ import { api } from "../../../convex/_generated/api";
       <section className="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
         <div className="text-center">
           <h1 className="text-3xl font-bold">
-            You're invited!
+            {/* You're invited! */}
+            You&apos;re invited!
           </h1>
 
           <p className="mt-3 text-slate-400">
-            You've been invited to join a workspace on Echo AI.
+            {/* You've been invited to join a workspace on Echo AI. */}
+            You&apos;ve been invited to join a workspace on Echo AI.
           </p>
         </div>
 
@@ -177,7 +179,8 @@ import { api } from "../../../convex/_generated/api";
               href={`/sign-up?redirect_url=${encodeURIComponent(invitationPath)}`}
               className="mt-4 block text-center text-sm text-blue-400 hover:text-blue-300"
             >
-              Don't have an account? Sign up
+              {/* Don't have an account? Sign up */}
+              Don&apos;t have an account? Sign up
             </Link>
           </div>
         ) : (

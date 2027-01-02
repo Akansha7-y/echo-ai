@@ -72,4 +72,54 @@ export default defineSchema({
     .index("by_email", ["email"])
     .index("by_token_hash", ["tokenHash"])
     .index("by_workspace_and_email", ["workspaceId", "email"]),
-});
+// });
+
+
+  // Customer support conversations
+  conversations: defineTable({
+    workspaceId: v.id("workspaces"),
+    subject: v.string(),
+    customerName: v.string(),
+    customerEmail: v.string(),
+
+    status: v.union(
+      v.literal("open"),
+      v.literal("in_progress"),
+      v.literal("resolved")
+    ),
+
+    priority: v.union(
+      v.literal("low"),
+      v.literal("medium"),
+      v.literal("high")
+    ),
+
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_workspace", ["workspaceId"])
+    .index("by_workspace_and_status", ["workspaceId", "status"])
+    .index("by_workspace_and_updated_at", [
+      "workspaceId",
+      "updatedAt",
+    ]),
+
+  // Messages belonging to conversations
+  messages: defineTable({
+    conversationId: v.id("conversations"),
+
+    senderType: v.union(
+      v.literal("customer"),
+      v.literal("agent")
+    ),
+
+    senderId: v.optional(v.id("users")),
+    content: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_conversation", ["conversationId"])
+    .index("by_conversation_and_created_at", [
+      "conversationId",
+      "createdAt",
+    ]),
+  });

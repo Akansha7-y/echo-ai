@@ -8,7 +8,7 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { Suspense } from "react";
 import InvitationsPanel from "./invitations-panel";
-
+import ConversationsPanel from "./conversations-panel";
 
 type SyncStatus = "idle" | "syncing" | "ready" | "error";
 
@@ -29,9 +29,8 @@ type SyncStatus = "idle" | "syncing" | "ready" | "error";
     if (isLoading) return;
 
     if (!isAuthenticated) {
-      setSyncStatus("idle");
-      return;
-    }
+  return;
+}
 
     let cancelled = false;
 
@@ -66,15 +65,16 @@ type SyncStatus = "idle" | "syncing" | "ready" | "error";
 
   // Fetch the requested workspace.
   const workspace = useQuery(
-    api.workspaces.getWorkspaceBySlug,
-    syncStatus === "ready" ? { slug: workspaceSlug } : "skip"
-  );
+  api.workspaces.getWorkspaceBySlug,
+  isAuthenticated && syncStatus === "ready"
+    ? { slug: workspaceSlug }
+    : "skip"
+);
 
-  // Fetch all accessible workspaces for switching.
-  const workspaces = useQuery(
-    api.workspaces.getMyWorkspaces,
-    syncStatus === "ready" ? {} : "skip"
-  );
+const workspaces = useQuery(
+  api.workspaces.getMyWorkspaces,
+  isAuthenticated && syncStatus === "ready" ? {} : "skip"
+);
 
   if (isLoading || syncStatus === "idle" || syncStatus === "syncing") {
     return (
@@ -219,22 +219,8 @@ type SyncStatus = "idle" | "syncing" | "ready" | "error";
 
         </section>
 
-        {/* Coming Soon */}
-        <section className="mt-10 rounded-xl border border-slate-800 bg-slate-900 p-6">
-          <h3 className="text-lg font-semibold">
-            AI Customer Support
-          </h3>
-
-          <p className="mt-2 text-sm text-slate-400">
-            Your AI agents, conversations, knowledge base and analytics
-            will be managed here.
-          </p>
-
-          <span className="mt-4 inline-block rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-400">
-            Coming soon
-          </span>
-        </section>
-
+       {/* Customer Conversations */}
+<ConversationsPanel workspaceId={workspace._id} />
 
 {/* Workspace Invitations */}
 <InvitationsPanel

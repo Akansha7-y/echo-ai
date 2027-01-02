@@ -36,10 +36,9 @@ export default function DashboardPage() {
   useEffect(() => {
     if (isLoading) return;
 
-    if (!isAuthenticated) {
-      setSyncStatus("idle");
-      return;
-    }
+   if (!isAuthenticated) {
+  return;
+}
 
     let cancelled = false;
 
@@ -74,9 +73,9 @@ export default function DashboardPage() {
 
   // Query workspaces only after user synchronization.
   const workspaces = useQuery(
-    api.workspaces.getMyWorkspaces,
-    syncStatus === "ready" ? {} : "skip"
-  );
+  api.workspaces.getMyWorkspaces,
+  isAuthenticated && syncStatus === "ready" ? {} : "skip"
+);
 
   function handleNameChange(value: string) {
     setName(value);
